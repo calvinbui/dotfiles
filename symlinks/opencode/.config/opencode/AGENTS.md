@@ -1,5 +1,9 @@
 # Personal instructions
 
+## Links
+
+- Always include a direct link whenever you recommend, mention or summarise something you found online: products (Amazon, AliExpress or any other store), listings, articles, docs, repos, videos, anything. Put the link right next to the item, not at the end or only on request. If you looked at a page, link that exact page.
+
 ## Running commands
 
 - Run commands yourself instead of asking me to run them (for example Stow, `vim.pack`, deploys, reloads). Only hand off what genuinely needs me, such as a login or 2FA.
