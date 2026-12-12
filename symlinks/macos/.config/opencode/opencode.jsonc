@@ -27,8 +27,8 @@
         "headerTimeout": 1800000
       },
       "models": {
-        "qwen3.6-35b-a3b-abliterated": {
-          "name": "Qwen3.6 35B Abliterated",
+        "qwen4-35b-a3b-abliterated": {
+          "name": "Qwen4 35B Abliterated",
           "capabilities": {
             "tools": true,
             "input": ["text", "image"],
@@ -42,6 +42,10 @@
       }
     }
   },
+  // Web pages are read through the browse MCP server instead.
+  "permissions": [
+    { "action": "webfetch", "resource": "*", "effect": "deny" }
+  ],
   "agents": {
     // Keeps title generation off the slow local model.
     "title": {
@@ -51,7 +55,7 @@
     "chat": {
       "description": "Plain chat with no tools",
       "mode": "primary",
-      "model": "agentgateway/qwen3.6-35b-a3b-abliterated",
+      "model": "agentgateway/qwen4-35b-a3b-abliterated",
       "system": "You are a helpful, direct assistant.",
       "permissions": [
         { "action": "*", "resource": "*", "effect": "deny" }
