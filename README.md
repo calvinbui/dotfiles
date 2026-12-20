@@ -259,6 +259,9 @@ need locally, with restrictive permissions (`chmod 600`):
   token, no trailing newline. It is `mcp_tokens.actual_mcp_server` in the
   ansible repo's vaulted `group_vars/all/mcp-tokens.yml`.
 - `~/.config/opencode/secrets/agentgateway-api-key`.
+- `~/.config/opencode/secrets/grafana-mcp-token`: the Grafana MCP server's
+  bearer token, no trailing newline. It is `mcp_tokens.grafana_mcp` in the
+  ansible repo's vaulted `group_vars/all/mcp-tokens.yml`.
 - `~/.config/opencode/secrets/nextcloud-mcp-basic`: the Nextcloud MCP server's
   Basic auth credentials (base64 of `username:app-password`), no trailing
   newline.
@@ -268,6 +271,7 @@ need locally, with restrictive permissions (`chmod 600`):
 
 All OpenCode configs need `secrets/domain` (for the agentgateway and
 Mattermost URLs), `secrets/actual-mcp-token` (for the Actual MCP server),
+`secrets/grafana-mcp-token` (for the Grafana MCP server),
 `secrets/nextcloud-mcp-basic` (for the Nextcloud MCP server),
 `secrets/obsidian-mcp-token` (for the Obsidian MCP server) and a clone of the
 skills repo at `~/repos/skills`.

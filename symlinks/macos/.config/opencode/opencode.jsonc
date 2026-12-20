@@ -82,6 +82,14 @@
         },
         "oauth": false
       },
+      "grafana-mcp": {
+        "type": "remote",
+        "url": "http://grafana-mcp:8000/mcp",
+        "headers": {
+          "Authorization": "Bearer {file:~/.config/opencode/secrets/grafana-mcp-token}"
+        },
+        "oauth": false
+      },
       "nextcloud-mcp": {
         "type": "remote",
         "url": "http://nextcloud-mcp:8000/mcp",
