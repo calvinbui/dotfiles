@@ -255,19 +255,17 @@ need locally, with restrictive permissions (`chmod 600`):
 - `~/.zshrc.local`: shell overrides; loaded last.
 - `~/.ssh/config.local`: private `Host` entries, included by `.ssh/config`.
 - `~/.config/opencode/secrets/domain`: domain used in config URLs, no trailing newline.
-- `~/.config/opencode/secrets/actual-mcp-token`: the Actual MCP server's bearer
-  token, no trailing newline. It is `mcp_tokens.actual_mcp_server` in the
-  ansible repo's vaulted `group_vars/all/mcp-tokens.yml`.
 - `~/.config/opencode/secrets/agentgateway-api-key`.
 
-All OpenCode configs need `secrets/domain` (for the agentgateway, Grafana,
-Nextcloud, Obsidian and Mattermost URLs), `secrets/actual-mcp-token` (for
-the Actual MCP server) and a clone of the skills repo at `~/repos/skills`.
+All OpenCode configs need `secrets/domain` (for the agentgateway, Actual,
+Grafana, Nextcloud, Obsidian and Mattermost URLs) and a clone of the skills
+repo at `~/repos/skills`.
 
-To connect Grafana and Obsidian on a new machine, open `/mcps` and select
-`grafana-mcp` and `obsidian-mcp` in turn. Sign in through Authelia in the
-browser for each server. Grafana MCP uses your existing Grafana account and
-permissions. Sign in to Grafana itself first if you've never used it.
+To connect Actual, Grafana and Obsidian on a new machine, open `/mcps` and
+select `actual-mcp-server`, `grafana-mcp` and `obsidian-mcp` in turn. Sign in
+through Authelia in the browser for each server. Actual checks your username
+against the budget's access list. Grafana MCP uses your existing Grafana
+account and permissions. Sign in to Grafana itself first if you've never used it.
 
 For Nextcloud, select `nextcloud-mcp` in `/mcps` and approve the browser
 sign-in. The first time you connect your account, ask OpenCode to call

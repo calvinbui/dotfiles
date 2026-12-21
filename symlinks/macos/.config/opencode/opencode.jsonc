@@ -76,11 +76,12 @@
       },
       "actual-mcp-server": {
         "type": "remote",
-        "url": "http://actual-mcp-server:3600/http",
-        "headers": {
-          "Authorization": "Bearer {file:~/.config/opencode/secrets/actual-mcp-token}"
-        },
-        "oauth": false
+        "url": "https://actual-mcp-server.{file:~/.config/opencode/secrets/domain}/mcp",
+        "oauth": {
+          "client_id": "actual-mcp-server",
+          "redirect_uri": "http://127.0.0.1:19876/callback",
+          "scope": "openid offline_access actual"
+        }
       },
       "grafana-mcp": {
         "type": "remote",
