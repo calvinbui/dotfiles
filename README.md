@@ -258,14 +258,18 @@ need locally, with restrictive permissions (`chmod 600`):
 - `~/.config/opencode/secrets/agentgateway-api-key`.
 
 All OpenCode configs need `secrets/domain` (for the agentgateway, Actual,
-Grafana, Nextcloud, Obsidian and Mattermost URLs) and a clone of the skills
-repo at `~/repos/skills`.
+Grafana, Home Assistant, Nextcloud, Obsidian and Mattermost URLs) and a clone
+of the skills repo at `~/repos/skills`.
 
 To connect Actual, Grafana and Obsidian on a new machine, open `/mcps` and
 select `actual-mcp-server`, `grafana-mcp` and `obsidian-mcp` in turn. Sign in
 through Authelia in the browser for each server. Actual checks your username
 against the budget's access list. Grafana MCP uses your existing Grafana
 account and permissions. Sign in to Grafana itself first if you've never used it.
+
+For Home Assistant, select `home_assistant_mcp` in `/mcps` and approve the
+Authelia sign-in. Calvin and Tammy sign in separately. Both use the same
+Home Assistant account and permissions.
 
 For Nextcloud, select `nextcloud-mcp` in `/mcps` and approve the browser
 sign-in. The first time you connect your account, ask OpenCode to call

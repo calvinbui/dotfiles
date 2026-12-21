@@ -28,7 +28,12 @@
     "servers": {
       "home_assistant_mcp": {
         "type": "remote",
-        "url": "http://home-assistant-mcp:8086/mcp"
+        "url": "https://home-assistant-mcp.{file:~/.config/opencode/secrets/domain}/mcp",
+        "oauth": {
+          "client_id": "0ebff920-c341-428b-9da0-8394d30f0909",
+          "redirect_uri": "http://127.0.0.1:19876/callback",
+          "scope": "openid offline_access"
+        }
       },
       "actual-mcp-server": {
         "type": "remote",
