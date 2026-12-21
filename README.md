@@ -265,16 +265,15 @@ need locally, with restrictive permissions (`chmod 600`):
 - `~/.config/opencode/secrets/nextcloud-mcp-basic`: the Nextcloud MCP server's
   Basic auth credentials (base64 of `username:app-password`), no trailing
   newline.
-- `~/.config/opencode/secrets/obsidian-mcp-token`: the Obsidian MCP server's
-  bearer token, no trailing newline. It is `mcp_tokens.obsidian_mcp` in the
-  ansible repo's vaulted `group_vars/all/mcp-tokens.yml`.
 
-All OpenCode configs need `secrets/domain` (for the agentgateway and
+All OpenCode configs need `secrets/domain` (for the agentgateway, Obsidian and
 Mattermost URLs), `secrets/actual-mcp-token` (for the Actual MCP server),
 `secrets/grafana-mcp-token` (for the Grafana MCP server),
-`secrets/nextcloud-mcp-basic` (for the Nextcloud MCP server),
-`secrets/obsidian-mcp-token` (for the Obsidian MCP server) and a clone of the
-skills repo at `~/repos/skills`.
+`secrets/nextcloud-mcp-basic` (for the Nextcloud MCP server) and a clone of
+the skills repo at `~/repos/skills`.
+
+To connect Obsidian on a new machine, open `/mcps`, select `obsidian-mcp`
+and sign in through Authelia in the browser.
 
 ## Checks
 

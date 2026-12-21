@@ -56,11 +56,12 @@
       },
       "obsidian-mcp": {
         "type": "remote",
-        "url": "http://obsidian-mcp:8000/mcp",
-        "headers": {
-          "Authorization": "Bearer {file:~/.config/opencode/secrets/obsidian-mcp-token}"
-        },
-        "oauth": false
+        "url": "https://obsidian-mcp.{file:~/.config/opencode/secrets/domain}/mcp",
+        "oauth": {
+          "client_id": "obsidian-mcp",
+          "redirect_uri": "http://127.0.0.1:19876/callback",
+          "scope": "openid offline_access obsidian"
+        }
       },
       "mattermost": {
         "type": "remote",
