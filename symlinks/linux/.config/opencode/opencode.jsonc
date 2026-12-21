@@ -40,11 +40,12 @@
       },
       "grafana-mcp": {
         "type": "remote",
-        "url": "http://grafana-mcp:8000/mcp",
-        "headers": {
-          "Authorization": "Bearer {file:~/.config/opencode/secrets/grafana-mcp-token}"
-        },
-        "oauth": false
+        "url": "https://grafana-mcp.{file:~/.config/opencode/secrets/domain}/mcp",
+        "oauth": {
+          "client_id": "grafana-mcp",
+          "redirect_uri": "http://127.0.0.1:19876/callback",
+          "scope": "openid offline_access grafana"
+        }
       },
       "nextcloud-mcp": {
         "type": "remote",
