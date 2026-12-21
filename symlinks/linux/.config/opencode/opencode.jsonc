@@ -49,11 +49,12 @@
       },
       "nextcloud-mcp": {
         "type": "remote",
-        "url": "http://nextcloud-mcp:8000/mcp",
-        "headers": {
-          "Authorization": "Basic {file:~/.config/opencode/secrets/nextcloud-mcp-basic}"
-        },
-        "oauth": false
+        "url": "https://nextcloud-mcp.{file:~/.config/opencode/secrets/domain}/mcp",
+        "oauth": {
+          "client_id": "opencode",
+          "redirect_uri": "http://127.0.0.1:19876/callback",
+          "scope": "openid offline_access"
+        }
       },
       "obsidian-mcp": {
         "type": "remote",
