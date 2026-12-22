@@ -91,8 +91,8 @@ class ConfigTests(unittest.TestCase):
             self.assertTrue(packages, profile.name)
             self.assertEqual(len(packages), len(set(packages)), profile.name)
             self.assertFalse({"macos", "linux"} <= set(packages), profile.name)
-            # Native Windows has no Stow; windows-install-opencode.ps1 installs it.
-            self.assertNotIn("windows", packages, profile.name)
+            if profile.name in ("macbook", "wsl-desktop"):
+                self.assertIn("opencode", packages, profile.name)
             for name in packages:
                 package = ROOT / "symlinks" / name
                 self.assertTrue(package.is_dir(), name)
@@ -238,49 +238,38 @@ class ConfigTests(unittest.TestCase):
                 parser.read_file(source)
             self.assertIn(section, parser)
 
-    def test_opencode_platform_separation(self):
-        self.assertFalse(
-            (ROOT / "symlinks/opencode/.config/opencode/opencode.jsonc").exists()
-        )
-        self.assertTrue(
-            (ROOT / "symlinks/opencode/.config/opencode/AGENTS.md").is_file()
-        )
-        linux = load_jsonc(ROOT / "symlinks/linux/.config/opencode/opencode.jsonc")
-        self.assertEqual(linux["$schema"], "https://opencode.ai/config.json")
-        self.assertIn("home_assistant_mcp", linux["mcp"]["servers"])
+    def test_shared_opencode_config(self):
+        packages = ROOT / "symlinks"
+        shared = packages / "opencode/.config/opencode"
+        self.assertTrue((shared / "AGENTS.md").is_file())
         self.assertEqual(
-            linux["mcp"]["servers"]["browse"]["command"][0],
-            "{env:HOME}/.local/bin/browse",
+            list(packages.glob("*/.config/opencode/opencode.jsonc")),
+            [shared / "opencode.jsonc"],
         )
+        config = load_jsonc(shared / "opencode.jsonc")
+        self.assertEqual(config["$schema"], "https://opencode.ai/config.json")
+        self.assertNotRegex(json.dumps(config), r"/Users/|/home/|[A-Za-z]:\\\\")
+        servers = config["mcp"]["servers"]
+        self.assertIn("home_assistant_mcp", servers)
+        self.assertNotIn("playwright", servers)
+        self.assertEqual(servers["browse"]["command"], ["browse", "mcp"])
+        self.assertEqual(servers["browse"]["cwd"], "~")
+        providers = config["providers"]
         self.assertIn(
             "{file:~/.config/opencode/secrets/domain}",
-            linux["providers"]["anthropic"]["settings"]["baseURL"],
+            providers["anthropic"]["settings"]["baseURL"],
         )
-        self.assertNotIn("/home/", json.dumps(linux))
-        mac = load_jsonc(ROOT / "symlinks/macos/.config/opencode/opencode.jsonc")
-        browse = mac["mcp"]["servers"]["browse"]
-        self.assertTrue(browse["command"][0].startswith("{env:HOME}/"))
-        self.assertNotIn("playwright", mac["mcp"]["servers"])
-        self.assertNotIn("/Users/", json.dumps(mac))
-        self.assertIn("home_assistant_mcp", mac["mcp"]["servers"])
-        windows = load_jsonc(ROOT / "symlinks/windows/.config/opencode/opencode.jsonc")
-        browse = windows["mcp"]["servers"]["browse"]
-        self.assertEqual(browse["command"][0], "{env:USERPROFILE}\\.local\\bin\\browse.exe")
-        self.assertEqual(browse["cwd"], "{env:USERPROFILE}")
-        self.assertNotRegex(json.dumps(windows), r"[A-Za-z]:\\\\")
-        # Apart from browse's paths, Windows matches Linux.
-        win_servers = windows["mcp"]["servers"]
-        linux_servers = linux["mcp"]["servers"]
-        self.assertEqual(set(win_servers), set(linux_servers))
-        for name in linux_servers:
-            win, lin = dict(win_servers[name]), dict(linux_servers[name])
-            if name == "browse":
-                for key in ("command", "cwd"):
-                    win.pop(key), lin.pop(key)
-            self.assertEqual(win, lin, name)
+        gateway = providers["agentgateway"]
+        self.assertEqual(gateway["settings"]["baseURL"], providers["anthropic"]["settings"]["baseURL"])
         self.assertEqual(
-            {k: v for k, v in windows.items() if k != "mcp"},
-            {k: v for k, v in linux.items() if k != "mcp"},
+            gateway["settings"]["apiKey"], "{file:~/.config/opencode/secrets/agentgateway-api-key}"
+        )
+        self.assertTrue(config["model"].startswith("anthropic/claude-"))
+        self.assertNotIn("title", config["agents"])
+        model = "qwen4-35b-a3b-abliterated"
+        self.assertEqual(config["agents"]["chat"]["model"], "agentgateway/" + model)
+        self.assertEqual(
+            gateway["models"][model]["limit"], {"context": 262144, "output": 32768}
         )
 
     def test_no_opencode_secrets_in_packages(self):
@@ -289,8 +278,8 @@ class ConfigTests(unittest.TestCase):
             self.assertNotEqual(path.name, "service.json", path)
         self.run_command(
             "git", "-C", str(ROOT), "check-ignore",
-            "symlinks/windows/.config/opencode/secrets/domain",
-            "symlinks/windows/.config/opencode/service.json",
+            "symlinks/opencode/.config/opencode/secrets/domain",
+            "symlinks/opencode/.config/opencode/service.json",
         )
 
     @unittest.skipUnless(
@@ -318,8 +307,9 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(output.count("up to date:"), 2, output)
         backups = [path.read_text() for path in config.glob("AGENTS.md.bak-*")]
         self.assertEqual(backups, ["# old\n"])
-        for package, name in (("opencode", "AGENTS.md"), ("windows", "opencode.jsonc")):
-            source = ROOT / "symlinks" / package / ".config/opencode" / name
+        self.assertIn("agentgateway-api-key", output)
+        for name in ("AGENTS.md", "opencode.jsonc"):
+            source = ROOT / "symlinks/opencode/.config/opencode" / name
             self.assertEqual((config / name).read_bytes(), source.read_bytes())
         self.assertEqual([path.name for path in (config / "secrets").iterdir()], ["domain"])
 
@@ -359,17 +349,17 @@ class ConfigTests(unittest.TestCase):
         for path in (shared, mac, target):
             path.mkdir(parents=True)
         (shared / "AGENTS.md").write_text("# Shared instructions\n")
-        (shared / "opencode.jsonc").write_text("{}\n")
+        (mac / "opencode.jsonc").write_text("{}\n")
         args = (
             "stow", f"--dir={packages}", f"--target={target}", "--no-folding",
         )
-        self.run_command(*args, "opencode", "macos", cwd=self.home)
-        (shared / "opencode.jsonc").rename(mac / "opencode.jsonc")
-        self.run_command(*args, "--simulate", "--restow", "opencode", "macos")
-        self.run_command(*args, "--restow", "opencode", "macos")
+        self.run_command(*args, "macos", "opencode", cwd=self.home)
+        (mac / "opencode.jsonc").rename(shared / "opencode.jsonc")
+        self.run_command(*args, "--simulate", "--restow", "macos", "opencode")
+        self.run_command(*args, "--restow", "macos", "opencode")
         self.assertEqual(
             (target / ".config/opencode/opencode.jsonc").resolve(),
-            (mac / "opencode.jsonc").resolve(),
+            (shared / "opencode.jsonc").resolve(),
         )
         self.assertEqual(
             (target / ".config/opencode/AGENTS.md").resolve(),

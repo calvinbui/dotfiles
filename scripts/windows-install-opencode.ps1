@@ -1,5 +1,4 @@
-# Installs the opencode and windows packages (OpenCode's AGENTS.md and Windows
-# opencode.jsonc) into ~, the way stow-profile.sh does on Linux and macOS.
+# Installs the shared OpenCode files into ~, as Stow does on Linux and macOS.
 # Dry run by default; pass -Apply to change files. Files are symlinked into this
 # checkout when Windows allows it (Developer Mode or an elevated shell) and
 # copied otherwise; rerun after pulling to refresh copies. Anything it replaces
@@ -10,7 +9,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
-$packages = 'opencode', 'windows'
+$sourceConfig = Join-Path $repo 'symlinks\opencode\.config\opencode'
+$config = Join-Path $Target '.config\opencode'
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 
 # mklink, unlike Windows PowerShell's New-Item, can use Developer Mode.
@@ -29,16 +29,13 @@ if ($useLinks) {
 }
 if (-not $Apply) { Write-Output 'Dry run; pass -Apply to make these changes.' }
 
-# Check every file before changing any of them.
-$files = foreach ($package in $packages) {
-    $root = Join-Path $repo "symlinks\$package"
-    foreach ($file in Get-ChildItem -LiteralPath $root -Recurse -File -Force) {
-        $relative = $file.FullName.Substring($root.Length + 1)
-        if ($relative -match '(^|\\)secrets(\\|$)') {
-            throw "Refusing to install a secret from the repository: $package\$relative"
-        }
-        [pscustomobject]@{ Source = $file.FullName; Dest = Join-Path $Target $relative }
+# Only install the two shared files. Local credentials stay in secrets\.
+$files = foreach ($name in 'AGENTS.md', 'opencode.jsonc') {
+    $source = Join-Path $sourceConfig $name
+    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
+        throw "Missing shared file: $source"
     }
+    [pscustomobject]@{ Source = $source; Dest = Join-Path $config $name }
 }
 
 foreach ($file in $files) {
@@ -79,12 +76,14 @@ foreach ($file in $files) {
 }
 
 # OpenCode merges opencode.json with opencode.jsonc, so a leftover one still applies.
-$config = Join-Path $Target '.config\opencode'
 if (Test-Path -LiteralPath (Join-Path $config 'opencode.json')) {
     Write-Warning "OpenCode also reads $config\opencode.json; move it away unless you want it merged."
 }
+if (-not (Get-Command browse.exe -CommandType Application -ErrorAction SilentlyContinue)) {
+    Write-Warning "OpenCode needs browse.exe on PATH. Check $HOME\.local\bin."
+}
 # Secrets stay manual; only report missing ones, never read them.
-$jsonc = Get-Content -Raw (Join-Path $repo 'symlinks\windows\.config\opencode\opencode.jsonc')
+$jsonc = Get-Content -Raw (Join-Path $sourceConfig 'opencode.jsonc')
 $names = [regex]::Matches($jsonc, '\{file:~/\.config/opencode/secrets/([^}]+)\}') |
     ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
 foreach ($name in $names) {

@@ -16,6 +16,44 @@
           }
         }
       }
+    },
+    "agentgateway": {
+      "name": "agentgateway",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://agentgateway.{file:~/.config/opencode/secrets/domain}/v1",
+        "apiKey": "{file:~/.config/opencode/secrets/agentgateway-api-key}"
+      },
+      "models": {
+        "qwen4-35b-a3b-abliterated": {
+          "name": "Qwen4 35B Abliterated",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 262144,
+            // Reasoning and the compaction summary share this budget.
+            "output": 32768
+          }
+        }
+      }
+    }
+  },
+  // Web pages are read through the browse MCP server instead.
+  "permissions": [
+    { "action": "webfetch", "resource": "*", "effect": "deny" }
+  ],
+  "agents": {
+    "chat": {
+      "description": "Plain chat with no tools",
+      "mode": "primary",
+      "model": "agentgateway/qwen4-35b-a3b-abliterated",
+      "system": "You are a helpful, direct assistant.",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" }
+      ]
     }
   },
   "plugins": [
@@ -84,10 +122,7 @@
       },
       "browse": {
         "type": "local",
-        "command": [
-          "{env:HOME}/.local/bin/browse",
-          "mcp"
-        ],
+        "command": ["browse", "mcp"],
         "cwd": "~",
         "pool": true,
         "environment": {

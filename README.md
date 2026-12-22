@@ -4,7 +4,7 @@ Shared and machine-specific dotfiles, linked into `~` with
 [GNU Stow](https://www.gnu.org/software/stow/). The checkout can live anywhere.
 
 ```text
-symlinks/   Stow packages: shared tools plus macos/linux/windows platform additions
+symlinks/   Stow packages: shared tools plus macos/linux platform additions
 profiles/   explicit package selections for each machine
 scripts/    opt-in setup and linking scripts (nothing runs automatically)
 tests/      configuration checks, using temporary home directories
@@ -16,8 +16,7 @@ AGENTS.md   rules for AI-assisted maintenance
 
 - `profiles/macbook`: the existing Mac tools, plus the `macos` package.
 - `profiles/wsl-desktop`: an Arch Linux/WSL baseline, plus the `linux` package.
-  OpenCode uses the Linux config (with the MCP servers) and shared instructions. Neovim uses the
-  same config as the Mac (Arch's `neovim` is new enough for `vim.pack`).
+  Neovim uses the same config as the Mac (Arch's `neovim` supports `vim.pack`).
 
 Profiles are plain text: one package per line, with blank lines and `#` comments
 allowed. Create another profile when a computer needs a different selection.
@@ -31,28 +30,22 @@ Git configs load platform hooks, then optional machine-only overrides:
 | Zsh | `~/.config/dotfiles/platform.zsh` | `~/.zshrc.local` |
 | Git | `~/.config/git/platform.gitconfig` | `~/.gitlocal` |
 
-OpenCode shares `~/.config/opencode/AGENTS.md` through the `opencode` package.
-Its complete `opencode.jsonc` belongs to the selected platform package instead:
-Linux has the default model, the agentgateway Anthropic provider, web search
-and `~/repos/skills`, plus the same MCP servers as macOS. The `browse` server
-runs `~/.local/bin/browse`; on WSL that links to the Windows `browse.exe` (see
-below). Add other integrations separately when they are wanted on that machine.
+The `opencode` package supplies `~/.config/opencode/AGENTS.md` and
+`opencode.jsonc` on macOS, Linux, WSL and native Windows. Claude is the
+default. Select local Qwen4 35B Abliterated through agentgateway, or use the
+`chat` agent for Qwen4 without tools. OpenCode chooses the title model so
+Qwen4 sessions can generate their titles locally.
 
-After pulling this layout on the Mac, dry-run/restow **both** packages to move
-ownership of the OpenCode config from `opencode` to `macos`:
+The `browse` MCP server runs `browse mcp` from `PATH`. Zsh adds `~/.local/bin`
+to `PATH`; on WSL, the setup script links `browse` there to Windows' `browse.exe`.
 
-```sh
-cd symlinks
-stow -n -v -R opencode macos
-stow -R opencode macos
-```
-
-Inspect any conflicts first; the earlier `.gitlocal` migration still applies.
+When migrating from the platform-specific `opencode.jsonc`, dry-run and
+reapply your [profile](#install-and-link) to move the link to the shared
+package. On native Windows, rerun the [PowerShell installer](#windows-setup-scripts).
 
 Linux settings also apply to WSL. Add a `wsl` package only when there are actual
 WSL-only files/settings to manage; give it its own hook rather than conflicting
-with Linux files. Native Windows has no Stow; its `windows` package is installed
-by a PowerShell script instead (see [Windows setup scripts](#windows-setup-scripts)).
+with Linux files.
 
 ## Set up Arch Linux on WSL
 
@@ -228,14 +221,13 @@ old links in `~/.oh-my-zsh/custom/` now dangle. History stays in `~/.zsh_history
 | Package | Links |
 |---------|-------|
 | git | `.gitconfig`, `.gitignore_global` |
-| linux | platform Zsh/Git hooks, Linux `.config/opencode/opencode.jsonc` (with MCP servers), `.config/pip/pip.conf` (plain `pip install` on Arch) |
-| macos | platform Zsh/Git hooks, Mac OpenCode config, `Library/KeyBindings/DefaultKeyBinding.dict` |
+| linux | platform Zsh/Git hooks, `.config/pip/pip.conf` (plain `pip install` on Arch) |
+| macos | platform Zsh/Git hooks, `Library/KeyBindings/DefaultKeyBinding.dict` |
 | nvim | `.config/nvim/init.lua`, `.config/nvim/nvim-pack-lock.json` |
-| opencode | `.config/opencode/AGENTS.md` |
+| opencode | `.config/opencode/AGENTS.md`, `.config/opencode/opencode.jsonc` |
 | python | `.pylintrc`, `.config/pycodestyle` |
 | ssh | `.ssh/config` |
 | terraform | `.terraformrc` |
-| windows | native Windows `.config/opencode/opencode.jsonc`; not Stow, see [Windows setup scripts](#windows-setup-scripts) |
 | zsh | `.zshrc`, `.zimrc`, `.p10k.zsh`, `.config/zsh/*.zsh` |
 
 ### Still to check on Linux/WSL
@@ -255,11 +247,12 @@ need locally, with restrictive permissions (`chmod 600`):
 - `~/.zshrc.local`: shell overrides; loaded last.
 - `~/.ssh/config.local`: private `Host` entries, included by `.ssh/config`.
 - `~/.config/opencode/secrets/domain`: domain used in config URLs, no trailing newline.
-- `~/.config/opencode/secrets/agentgateway-api-key`.
+- `~/.config/opencode/secrets/agentgateway-api-key`: the gateway key for
+  `agentgateway/qwen4-35b-a3b-abliterated`, no trailing newline.
 
-All OpenCode configs need `secrets/domain` (for the agentgateway, Actual,
-Grafana, Home Assistant, Nextcloud, Obsidian and Mattermost URLs) and a clone
-of the skills repo at `~/repos/skills`.
+OpenCode uses `secrets/domain` for the agentgateway, Actual, Grafana, Home
+Assistant, Nextcloud, Obsidian and Mattermost URLs. Qwen4 also needs
+`secrets/agentgateway-api-key`. Clone the skills repo at `~/repos/skills`.
 
 To connect Actual, Grafana and Obsidian on a new machine, open `/mcps` and
 select `actual-mcp-server`, `grafana-mcp` and `obsidian-mcp` in turn. Sign in
@@ -311,9 +304,8 @@ Rerun it after moving the checkout. To remove it:
 Unregister-ScheduledTask -TaskName 'Show all tray icons'
 ```
 
-`scripts/windows-install-opencode.ps1` installs OpenCode's config on native
-Windows, where there is no Stow: the `windows` package's `opencode.jsonc` and
-the shared `opencode` package's `AGENTS.md`, into `~\.config\opencode\`. Like
+`scripts/windows-install-opencode.ps1` installs the shared `opencode.jsonc`
+and `AGENTS.md` into `~\.config\opencode\` on native Windows. Like
 `stow-profile.sh`, it only shows what it would do unless you pass `-Apply`:
 
 ```powershell
@@ -329,6 +321,5 @@ anything it replaces to `NAME.bak-TIMESTAMP` first. It never touches
 `opencode.json` with `opencode.jsonc`, so the script also warns about a
 leftover `opencode.json`.
 
-The Windows config matches Linux except for the `browse` paths
-(`{env:USERPROFILE}\.local\bin\browse.exe`) and any servers Linux does not have
-yet; `scripts/test-config.sh` checks this. Change both when editing either.
+The installer warns if it can't find `browse.exe` on `PATH`. If you installed
+it in `%USERPROFILE%\.local\bin`, include that directory in your user `PATH`.

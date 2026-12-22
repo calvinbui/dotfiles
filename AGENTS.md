@@ -9,9 +9,9 @@
   load platform hooks (`~/.config/dotfiles/platform.zsh` and
   `~/.config/git/platform.gitconfig`) and optional local overrides
   (`~/.zshrc.local` and `~/.gitlocal`). Platform packages are mutually exclusive.
-- OpenCode's shared package owns `AGENTS.md`; platform packages own the complete
-  `opencode.jsonc`. Linux has the same MCP servers as the Mac; `browse` runs
-  `~/.local/bin/browse`, which on WSL links to the Windows `browse.exe`. Do not
+- OpenCode's shared package owns both `AGENTS.md` and `opencode.jsonc` for
+  macOS, Linux, WSL and native Windows. Keep `browse` on `PATH`; on WSL
+  `~/.local/bin/browse` links to the Windows `browse.exe`. Do not
   add other Mac-only providers, browser paths, or secret requirements to Linux
   without being asked. OpenCode reloads configuration after file changes.
 - Neovim's config (`vim.pack`) needs Neovim 0.12+. Every profile links `nvim`;
@@ -36,6 +36,5 @@
   current when the setup changes.
 - Keep platform setup scripts explicit and opt-in. GNU Stow does not work on
   native Windows; `scripts/windows-install-opencode.ps1` links or copies the
-  `opencode` and `windows` packages there. Keep the Windows `opencode.jsonc` in
-  step with Linux's.
+  two shared `opencode` files there.
 - Run `scripts/test-config.sh` after changes. Keep the README and profiles in sync.
