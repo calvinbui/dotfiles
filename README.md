@@ -32,7 +32,8 @@ Git configs load platform hooks, then optional machine-only overrides:
 
 The `opencode` package supplies `~/.config/opencode/AGENTS.md` and
 `opencode.jsonc` on macOS, Linux, WSL and native Windows. Claude is the
-default. Select local Qwen4 35B Abliterated through agentgateway, or use the
+default. Select local Qwen4 35B Abliterated or Mistral 5 Nano Uncensored through
+agentgateway (Basalt loads one at a time and swaps on request), or use the
 `chat` agent for Qwen4 without tools. OpenCode chooses the title model so
 Qwen4 sessions can generate their titles locally.
 

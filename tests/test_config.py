@@ -269,8 +269,10 @@ class ConfigTests(unittest.TestCase):
         model = "qwen4-35b-a3b-abliterated"
         self.assertEqual(config["agents"]["chat"]["model"], "agentgateway/" + model)
         self.assertEqual(
-            gateway["models"][model]["limit"], {"context": 262144, "output": 32768}
+            set(gateway["models"]), {model, "mistral-5-nano-95b-a7b-uncensored"}
         )
+        for local in gateway["models"].values():
+            self.assertEqual(local["limit"], {"context": 262144, "output": 32768})
 
     def test_no_opencode_secrets_in_packages(self):
         for path in (ROOT / "symlinks").rglob("*"):

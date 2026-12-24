@@ -37,6 +37,18 @@
             // Reasoning and the compaction summary share this budget.
             "output": 32768
           }
+        },
+        "mistral-5-nano-95b-a7b-uncensored": {
+          "name": "Mistral 5 Nano Uncensored",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 262144,
+            "output": 32768
+          }
         }
       }
     }
